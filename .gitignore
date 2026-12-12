@@ -1,0 +1,24 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.next/
+node_modules/
+eval/results/
+*.log
+.DS_Store
+terraform.tfstate
+terraform.tfstate.*
+.terraform/
+build/
+*.egg-info/
+dashboard/*.tsbuildinfo
+PROGRESS.md
+PROJECT_REPORT.md
+CLAUDE.md
+
+# Local-only notes (project-knowledge skill)
+.personal/
