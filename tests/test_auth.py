@@ -21,7 +21,7 @@ def client(monkeypatch):
     monkeypatch.setattr(main, "get_incident", lambda _id: INCIDENT)
     monkeypatch.setattr(main, "audit_trail", lambda _id: [])
     monkeypatch.setattr(main, "record_change", lambda event: {"id": 1})
-    # Without a `with` block the app's startup (DB init, RAG ingestion) doesn't run.
+    # 不放进 `with` 块的话，应用的启动流程（数据库初始化、RAG 数据摄取）就不会执行。
     return TestClient(main.app)
 
 

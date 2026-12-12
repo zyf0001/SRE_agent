@@ -99,10 +99,10 @@ def get_incident(incident_id: str) -> dict[str, Any] | None:
 
 
 def claim_decision(incident_id: str, actor: str, status: str) -> dict[str, Any] | None:
-    """Atomically move an incident out of its decidable states; None if it isn't decidable.
+    """原子地把事故移出其可决策状态；若当前不可决策则返回 None。
 
-    Of two concurrent decisions only one UPDATE matches, so an action can't execute twice.
-    A failed action stays decidable so it can be retried.
+    两个并发决策中只有一个 UPDATE 能命中，因此同一个动作不会被执行两次。
+    执行失败的动作仍保持可决策，以便重试。
     """
     with conn() as c:
         return c.execute(

@@ -28,13 +28,13 @@ SERVICE_URLS = {
     "checkout": os.getenv("CHECKOUT_URL", "http://localhost:8003"),
 }
 AGENT_URL = os.getenv("AGENT_URL", "http://localhost:8080")
-# Sent only to the agent API; the fault-injectable services don't need it.
+# 仅发送给 agent API；可注入故障的服务用不到它。
 AGENT_HEADERS = {"Authorization": f"Bearer {os.getenv('ROOTLINE_API_TOKEN', '')}"}
-# Prometheus scrapes every 2s. A counter series created and fully incremented between two
-# scrapes shows zero increase, so traffic is spread across several scrapes.
+# Prometheus 每 2s 抓取一次。若某条 counter 时序在两轮抓取之间被创建并累加完毕，
+# 增量会显示为 0，因此把流量分摊到多轮抓取中。
 TRAFFIC_SPREAD_S = 8
 SCRAPE_SETTLE_S = 4
-# gpt-5-mini investigations measured 50-98s; the final reasoning call alone took up to 53s.
+# gpt-5-mini 的排查实测耗时 50-98s；仅最后的推理调用就长达 53s。
 INVESTIGATION_TIMEOUT_S = 300
 
 
@@ -49,10 +49,10 @@ async def inject(client: httpx.AsyncClient, service: str, fault: dict) -> None:
 
 
 async def record_changes(client: httpx.AsyncClient, case: dict, at: datetime) -> None:
-    """Ship each fault with a change event so a remediation is provable from evidence.
+    """为每个故障同步发送一条变更事件，使修复效果能从证据中得到证明。
 
-    A decoy change lands on a healthy service near the same moment (sometimes later), so the
-    change log alone never reveals which service broke; the agent must correlate it with telemetry.
+    同时会在相近时刻（有时更晚）向一个健康服务投放一条诱饵变更，因此仅凭变更日志
+    无法看出是哪个服务出了问题，agent 必须把它与遥测数据关联起来。
     """
     rng = random.Random(case["id"])
     decoy = rng.choice([s for s in SERVICE_URLS if s != case["service"]])
@@ -90,7 +90,7 @@ async def generate_traffic(client: httpx.AsyncClient, n: int, concurrency: int) 
 
 async def run_case(client: httpx.AsyncClient, case: dict) -> dict:
     await reset_faults(client)
-    # Cases run back to back, so the agent must only see telemetry from this case's fault onward.
+    # 各用例连续执行，因此 agent 只能看到本用例故障之后产生的遥测数据。
     window_start = datetime.now(timezone.utc)
     await record_changes(client, case, window_start)
     await inject(client, case["service"], case["fault"])
@@ -177,7 +177,7 @@ async def run_case(client: httpx.AsyncClient, case: dict) -> dict:
 
 
 def summarize(rows: list[dict]) -> dict:
-    # Failed cases have no real investigation time; don't let them skew latency stats.
+    # 执行失败的用例没有真实的排查耗时，不要让它们拉偏延迟统计。
     latencies = [r["investigation_latency_s"] for r in rows if "error" not in r] or [0.0]
     ordered = sorted(latencies)
     p95_idx = max(0, min(len(ordered)-1, int(round(0.95 * (len(ordered)-1)))))

@@ -22,7 +22,7 @@ def api(monkeypatch):
     monkeypatch.setattr(main, "claim_decision", claim)
     monkeypatch.setattr(main, "audit", lambda *a, **k: calls["audits"].append(a[1:4]))
     monkeypatch.setattr(main, "mark_approved", lambda _id, actor, status: calls["statuses"].append(status))
-    # Without a `with` block the app's startup (DB init, RAG ingestion) doesn't run.
+    # 不放进 `with` 块的话，应用的启动流程（数据库初始化、RAG 数据摄取）就不会执行。
     return TestClient(main.app), calls
 
 

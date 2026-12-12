@@ -10,8 +10,8 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from prometheus_client import Counter, Histogram, make_asgi_app
 
-# Control-plane and scrape traffic isn't user traffic: counting it dilutes error rates, and
-# tracing /__faults would reveal an injected fault to the agent.
+# 控制面与指标抓取流量不属于用户流量：把它们计入会稀释错误率；
+# 而且对 /__faults 做链路追踪会把注入的故障暴露给 agent。
 UNOBSERVED_PATHS = ("/__faults", "/metrics", "/health")
 
 REQUESTS = Counter(

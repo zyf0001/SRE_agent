@@ -15,7 +15,7 @@ def _response(calls):
 
 
 class _FakeClient:
-    """Replays scripted turns and records what the agent sent."""
+    """回放预先编排的轮次，并记录 agent 发出的内容。"""
 
     def __init__(self, turns):
         self.turns = iter(turns)
@@ -45,7 +45,7 @@ def _full_coverage(services):
 async def test_stopping_early_triggers_one_coverage_nudge(monkeypatch):
     client = _FakeClient([
         _full_coverage(["checkout"]),
-        [],  # tries to conclude without looking at dependencies
+        [],  # 想在没有查看依赖服务的情况下就下结论
         _full_coverage(["catalog", "payment"]),
         [],
     ])

@@ -27,14 +27,14 @@ def health():
 async def product(sku: str):
     cfg = await faults.before_request()
     if faults.should_fail(cfg):
-        # Telemetry must look like a real outage: naming the injected fault would hand the agent the answer.
+        # 遥测数据必须看起来像真实故障：一旦写明注入的故障，就等于把答案直接交给 agent。
         logger.error("product_lookup_failed", extra={"service":"catalog", "status": cfg.force_status or 503})
         raise HTTPException(status_code=cfg.force_status or 503, detail="catalog unavailable")
     if sku not in PRODUCTS:
         raise HTTPException(status_code=404, detail="unknown sku")
     item = dict(PRODUCTS[sku])
     if cfg.corrupt_response:
-        # A data bug doesn't announce itself; the bad price only surfaces downstream.
+        # 数据类缺陷不会自我暴露，异常的价格只会在下游才显现出来。
         item["price"] = -1
     return {"sku": sku, **item}
 

@@ -36,7 +36,7 @@ def health():
 
 @app.post("/changes", status_code=201, dependencies=[Depends(authenticated_client)])
 def ingest_change(event: ChangeEvent):
-    # Deployment/config events as a CI/CD pipeline would report them.
+    # 部署与配置事件，按 CI/CD 流水线上报的形式记录。
     return record_change(event.model_dump())
 
 
@@ -103,7 +103,7 @@ class Approval(BaseModel):
 async def approve(incident_id: str, decision: Approval, actor: str = Depends(authenticated_approver)):
     if not get_incident(incident_id):
         raise HTTPException(404, "incident not found")
-    # The approval check is server-side. The model cannot bypass it by writing "approved" in a prompt.
+    # 审批校验在服务端完成，模型无法通过在提示词里写入 "approved" 来绕过它。
     row = claim_decision(incident_id, actor, "executing" if decision.approved else "rejected")
     if not row:
         raise HTTPException(409, f"incident status is {get_incident(incident_id)['status']}")
@@ -121,8 +121,8 @@ async def approve(incident_id: str, decision: Approval, actor: str = Depends(aut
                 (row.get("result") or {}).get("report", "Incident investigation"),
             )
         else:
-            # Destructive rollback/config/code mutation is deliberately not wired into the MVP executor.
-            # Approval records intent, while execution remains simulated until a policy-scoped deploy tool exists.
+            # 破坏性的回滚/配置/代码变更被有意排除在 MVP 执行器之外。
+            # 审批只记录意图，实际执行仍为模拟，直到出现受策略约束的部署工具为止。
             result = {"simulated": True, "kind": kind, "description": action.get("description")}
     except Exception as exc:
         audit(incident_id, "action", "executor", kind, input_data=action, ok=False, error=str(exc))

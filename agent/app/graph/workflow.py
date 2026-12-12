@@ -117,10 +117,10 @@ def _quoted(options: tuple[str, ...]) -> str:
 
 
 def _enum_answer(value: Any, allowed: tuple[str, ...]) -> str:
-    """The allowed value the model meant, or "unknown".
+    """返回模型实际想表达的那个允许值，否则返回 "unknown"。
 
-    The model sometimes copies a field description back ("availability: the origin returns
-    errors (...)"), which failed exact-match scoring for correct diagnoses, so keep its leading word.
+    模型有时会把字段描述原样抄回来（"availability: the origin returns
+    errors (...)"），这会让正确的诊断在精确匹配评分中失分，因此只取它的开头单词。
     """
     word = re.match(r"[a-z_]+", str(value).strip().lower())
     return word.group(0) if word and word.group(0) in allowed else "unknown"
@@ -239,8 +239,8 @@ def build_graph(checkpointer=None):
 
 
 async def run_workflow(initial_state: IncidentState, thread_id: str) -> IncidentState:
-    # PostgreSQL-backed checkpoints make the LangGraph state durable between nodes.
-    # setup() is idempotent and applies any pending checkpoint schema migrations.
+    # 由 PostgreSQL 支撑的 checkpoint 让 LangGraph 状态在节点之间持久保存。
+    # setup() 是幂等的，并会应用所有待执行的 checkpoint schema 迁移。
     async with AsyncPostgresSaver.from_conn_string(settings.database_url) as checkpointer:
         await checkpointer.setup()
         graph = build_graph(checkpointer=checkpointer)

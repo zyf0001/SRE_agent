@@ -32,8 +32,8 @@ def _select_entries(lines: list[str], contains: str, limit: int, since: float) -
     entries = _parse_lines(lines, contains, limit, since)
     if entries or not contains:
         return {"entries": entries}
-    # A guessed filter must not silently hide the signal: searching every service for the
-    # symptom ("502") once hid payment's 400 rejections, which were the clue to the real origin.
+    # 猜测出来的过滤条件绝不能悄悄掩盖信号：曾经按症状（"502"）搜遍所有服务，
+    # 结果漏掉了 payment 的 400 拒绝，而那才是真正源头的线索。
     errors = [e for e in _parse_lines(lines, "", limit, since) if e.get("level") == "ERROR"]
     return {"entries": errors, "note": f"no entries contain {contains!r}; showing recent ERROR entries instead"}
 

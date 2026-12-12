@@ -88,7 +88,7 @@ def hybrid_search(query: str, limit: int = 6) -> list[dict]:
             (query, query, max(limit * 2, 8)),
         ).fetchall())
 
-    # Reciprocal-rank fusion avoids pretending vector and FTS scores share a scale.
+    # 倒数排名融合（RRF）避免假装向量分数与 FTS 分数处于同一量纲。
     fused: dict[int, dict] = {}
     for rows in (vector_rows, lexical_rows):
         for rank, row in enumerate(rows, start=1):

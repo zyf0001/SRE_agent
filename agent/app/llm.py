@@ -15,11 +15,11 @@ REASONING_MODEL_PREFIXES = ("gpt-5", "o1", "o3", "o4")
 
 
 def sampling_kwargs_for(model: str) -> dict:
-    """Deterministic sampling where the model allows it.
+    """在模型允许的范围内使用确定性采样。
 
-    OpenAI reasoning models (gpt-5*, o1/o3/o4*) only support the default
-    temperature (1) and reject an explicit temperature=0. Everything else
-    (gpt-4*, vLLM-served models) gets temperature=0 for reproducible evals.
+    OpenAI 的推理模型（gpt-5*、o1/o3/o4*）只支持默认的
+    temperature（1），会拒绝显式的 temperature=0。其余模型
+    （gpt-4*、由 vLLM 提供服务的模型）统一使用 temperature=0，以保证评测可复现。
     """
     if model.lower().startswith(REASONING_MODEL_PREFIXES):
         return {}

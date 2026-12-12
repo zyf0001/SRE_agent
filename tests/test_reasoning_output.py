@@ -9,7 +9,7 @@ from agent.app.graph.workflow import CATEGORY_ANSWERS, SERVICE_ANSWERS, _enum_an
 
 @pytest.mark.parametrize("value,expected", [
     ("availability", "availability"),
-    # Verbatim from eval run 3 (EVAL-010): the model copied the field description back.
+    # 原文照抄自第 3 轮评测（EVAL-010）：模型把字段描述也一起复制了回来。
     ("availability: the origin returns errors (catalog returning 429 Too Many Requests)", "availability"),
     ("Data_Contract", "data_contract"),
     ("timeouts", "unknown"),

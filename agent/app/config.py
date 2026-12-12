@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     log_dir: str = "/var/log/rootline"
     github_token: str | None = None
     github_repository: str | None = None
-    # JSON objects mapping identity -> bearer token, e.g. {"alice@example.com": "<token>"}.
+    # JSON 对象，将身份映射到对应的 bearer token，例如 {"alice@example.com": "<token>"}。
     api_tokens: dict[str, str] = {}
     approver_tokens: dict[str, str] = {}
     repo_root: str = "/workspace"

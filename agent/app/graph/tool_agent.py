@@ -22,11 +22,11 @@ TOOL_SCHEMAS = [
 ]
 
 
-# Request path of the system under investigation. An alert names where symptoms surface, which
-# is often not where the fault originates: checkout errors can start in catalog or payment.
+# 被排查系统的请求链路。告警指明的是症状暴露的位置，而这往往不是故障源头：
+# checkout 的报错也可能起始于 catalog 或 payment。
 SERVICE_DEPENDENCIES = {"checkout": ["catalog", "payment"], "catalog": [], "payment": []}
-# Evidence required from every service on the failing path before the agent may conclude.
-# Without this, the model stopped after one checkout-only round and blamed the wrong service.
+# 在 agent 可以下结论之前，故障链路上每个服务都必须提供的证据。
+# 没有这项约束时，模型只查了一轮 checkout 就停下，并把责任归到了错误的服务上。
 REQUIRED_PER_SERVICE = ("get_metrics", "search_logs", "get_changes")
 
 
@@ -39,7 +39,7 @@ def unexamined(path: list[str], examined: set[tuple[str, str]]) -> list[str]:
 
 
 async def _dispatch(incident_id: str, name: str, args: dict[str, Any], since: float) -> dict:
-    # The evidence window comes from the incident, never from model-chosen arguments.
+    # 证据时间窗来自事故本身，绝不由模型选择的参数决定。
     if name == "get_metrics":
         data = await audited_tool(incident_id, name, {"service": args["service"], "since": since}, service_metrics)
     elif name == "search_logs":
@@ -68,7 +68,7 @@ async def _dispatch(incident_id: str, name: str, args: dict[str, Any], since: fl
 
 
 async def investigate_with_tools(incident_id: str, alert: str, service: str, since: float) -> list[dict]:
-    # Offline/dev mode remains reproducible and exercises the exact same audited tools.
+    # 离线/开发模式保持可复现，并且走完全相同的、带审计的工具调用。
     if not llm_available():
         evidence = []
         for svc in failing_path(service):

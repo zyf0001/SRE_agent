@@ -1,4 +1,4 @@
-# Secrets and local state must never be baked into images; compose injects .env at runtime.
+# 密钥与本地状态绝不能打进镜像；compose 会在运行时注入 .env。
 .env
 .git
 .github

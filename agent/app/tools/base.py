@@ -11,7 +11,7 @@ DEFAULT_WINDOW_S = 300
 
 
 def window_start(since: float | None) -> float:
-    """Epoch seconds before which tools ignore telemetry."""
+    """以 epoch 秒表示的起始时刻，早于它的遥测数据会被工具忽略。"""
     return since if since is not None else time.time() - DEFAULT_WINDOW_S
 
 

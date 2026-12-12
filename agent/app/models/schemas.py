@@ -14,7 +14,7 @@ class IncidentRequest(BaseModel):
     alert: str
     service: str = "checkout"
     severity: Literal["sev1", "sev2", "sev3"] = "sev2"
-    # When the alert began; tools ignore older telemetry. Defaults to the last DEFAULT_WINDOW_S.
+    # 告警开始的时间；工具会忽略更早的遥测数据。默认取最近 DEFAULT_WINDOW_S 秒。
     window_start: datetime | None = None
 
 
